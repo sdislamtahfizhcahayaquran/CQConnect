@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SalamCQ - Laporan Orang Tua</title>
+<style>
+:root{--bg:#eef4f1;--card:#fff;--ink:#14261f;--line:#9db3aa;--main:#0f5c4a;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a16;--card:#17261f;--ink:#e6f0ec;--line:#47655a;--main:#7fd1b9;--on:#08211a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Tahoma,Verdana,sans-serif}
+main{max-width:480px;margin:auto;padding:16px 16px 90px}
+h1{color:var(--main);margin:0 0 8px;font-size:24px}h2{font-size:16px;margin:0 0 8px}
+section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;margin:8px 0 2px}
+input,select,textarea,button{font:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink)}
+button,.btn{cursor:pointer}
+.p{background:var(--main);color:var(--on);border:0;font-weight:bold;margin-top:10px}
+.r{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px;background:var(--card)}
+a{color:var(--main)}
+</style></head><body><main id="app"></main><nav id="nav" hidden></nav>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const API='https://lmglkxzemtvxcgktiord.supabase.co/functions/v1/parent-portal';
+let token='';try{token=sessionStorage.getItem('salamcq')||''}catch(e){}
+let D=null,ganti=false;
+const simpan=t=>{token=t;try{sessionStorage.setItem('salamcq',t)}catch(e){}};
+async function api(action,body={}){
+ const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,token,student_id:D&&D.id,...body})});
+ const j=await r.json();
+ if(j.relogin){simpan('');D=null;render()}
+ if(!r.ok)throw Error(j.error||'Gagal terhubung');
+ return j;
+}
+let tab='Beranda',mapel=1;
+const tgl=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')};
+const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+const row=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;
+const sel=(n,l,o)=>`<label for="${n}">${l}</label><select id="${n}" name="${n}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+const inp=(n,l,t='text',x='')=>`<label for="${n}">${l}</label><input id="${n}" name="${n}" type="${t}" ${x}>`;
+const form=(id,h,btn)=>`<form id="${id}">${h}<button class="p">${btn}</button></form>`;
+
+const punya=d=>D.terisi.includes(d);
+function streak(){let n=0,i=punya(tgl())?0:1;while(punya(tgl(i))){n++;i++}return n}
+const pesan=k=>D.msg.filter(x=>x.kind==k);
+const views={
+Beranda:()=>sec('Hari ini di sekolah',row('Kehadiran',esc(D.hadir))+row('Ibadah, makan, materi','Belum diisi walas'))
+ +sec('Laporan rumah',row('Beruntun mengisi',streak()+' hari')+[...Array(7)].map((_,i)=>row(tgl(i),punya(tgl(i))?'Terisi':'Belum')).join(''))
+ +sec('Reward',D.good.map(x=>row(esc(x.reward_date+' '+x.reward_name),'+'+esc(x.points))).join('')||'Belum ada.')
+ +sec('Pelanggaran',D.bad.map(x=>row(esc(x.incident_date+' '+x.violation_name),esc(x.points)+' poin')).join('')||'Tidak ada.'),
+Isi:()=>{const hari=[tgl()];if(new Date().getHours()<9)hari.push(tgl(1));
+ const s=['Tepat waktu','Terlambat','Belum','Udzur'],y=['Sudah','Belum'];
+ return form('fIsi',sec('Tanggal',sel('hari','Laporan untuk',hari))
+ +sec('Ibadah',['Subuh','Ashar','Maghrib','Isya'].map(w=>sel(w,w,s)).join('')+sel('dzikir','Dzikir sore',[...y,'Udzur']))
+ +sec('Kebiasaan',sel('bantu','Membantu orang tua',y)+sel('makan','Makan habis dan bersih',y)+sel('bersih','Menjaga kebersihan rumah',y))
+ +sec('Belajar',[...Array(mapel)].map((_,i)=>inp('mapel'+i,'Mapel')+inp('materi'+i,'Materi')).join('')+'<button type="button" id="tambahMapel" style="margin-top:10px">Tambah mapel</button>')
+ +sec('Tahfizh',sel('jenis','Kegiatan',["Muroja'ah",'Ziyadah',"Baca Al-Qur'an",'Tidak hari ini'])+inp('surat','Surat')+inp('ayat','Ayat (contoh 1-10)'))
+ +sec('Catatan untuk walas (opsional)','<textarea name="catatan" aria-label="Catatan" rows="3"></textarea>'),'Simpan laporan')},
+Lapor:()=>sec('Izin atau sakit',form('fIzin',sel('alasan','Keterangan',['Sakit','Izin'])+inp('tanggal','Tanggal','date','required')+inp('ket','Alasan','text','required'),'Ajukan')+'<p>Mohon hubungi walas juga.</p>'+pesan('izin').map(x=>row(esc(x.data.tanggal+' '+x.data.alasan),esc(x.status))).join(''))
+ +sec('Lapor, saran, dan kritik',form('fLapor',sel('tujuan','Tujuan',['Umum (SALAM CQ): Kesiswaan dan kepsek','Walas','Akademik','Tahfizh','Kesiswaan','Kegiatan'])+sel('jenis','Jenis',['Laporan masalah','Saran','Kritik'])+'<label for="pesan">Ceritakan (keluhan tentang walas pilih Umum)</label><textarea id="pesan" name="pesan" rows="3" required></textarea>','Kirim laporan')+pesan('lapor').map(x=>row(esc(x.data.pesan),esc(x.status))).join(''))
+ +sec('Hubungi sekolah',[['Administrasi dan keuangan','6282125507430'],['PSB dan seragam','6285175202445'],['Catering dan antar jemput','6287778088102']].map(([t,n])=>`<p><a href="https://wa.me/${n}" target="_blank" rel="noopener">${t}: +${n}</a></p>`).join('')),
+Info:()=>sec('Pengumuman dan kalender','Belum ada pengumuman.')+sec('Progres tahfizh','Data hafalan, target, dan catatan guru belum tersedia.')
+ +sec('Penjemput',pesan('jemput').map(x=>row(esc(x.data.nama),esc(x.data.hub))).join('')+form('fJemput',inp('nama','Nama','text','required')+inp('hub','Hubungan dengan anak','text','required'),'Tambah penjemput'))
+};
+
+let tambah=false;
+function render(){
+ const nav=$('nav');nav.hidden=!D||tambah;
+ const masukForm=(id,judul,btn)=>sec(judul,form(id,inp('nis','NIS','text','required inputmode="numeric"')+inp('pw','Password (awal: tanggal lahir anak, DDMMYYYY)','password','required'),btn));
+ if(ganti){$('app').innerHTML='<h1>SalamCQ</h1>'+sec('Buat password baru',form('fGanti',inp('baru','Password baru (minimal 8 karakter)','password','required minlength="8"'),'Simpan'));return}
+ if(tambah){$('app').innerHTML=masukForm('fTambah','Tambah anak','Sambungkan')+'<button id="batal">Batal</button>';return}
+ if(!D){$('app').innerHTML='<h1>SalamCQ</h1>'+masukForm('fMasuk','Masuk','Masuk');return}
+ $('app').innerHTML=`<h1>SalamCQ</h1><select id="anak" aria-label="Pilih anak">${D.kids.map(k=>`<option value="${k.id}" ${k.id==D.id?'selected':''}>${esc(k.full_name)}</option>`).join('')}<option value="baru">Tambah anak</option></select><p>${esc(D.kelas)}</p>`+views[tab]();
+ nav.innerHTML=Object.keys(views).map(t=>`<button data-t="${t}" ${t==tab?'class="p" style="margin:0"':''}>${t}</button>`).join('');
+}
+async function muat(){D=await api('data');render()}
+const gagal=e=>alert(e.message);
+document.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),b=f.querySelector('.p');b.disabled=true;
+ try{
+  if(f.id=='fMasuk'){const r=await api('login',d);simpan(r.token);ganti=r.must_change;ganti?render():await muat()}
+  else if(f.id=='fGanti'){await api('ganti',d);ganti=false;await muat()}
+  else if(f.id=='fTambah'){D=await api('tambah',d);tambah=false;render()}
+  else if(f.id=='fIsi'){D=await api('isi',{date:d.hari,data:d});tab='Beranda';mapel=1;render()}
+  else{D=await api('kirim',{kind:{fIzin:'izin',fLapor:'lapor',fJemput:'jemput'}[f.id],data:d});render();alert('Terkirim')}
+ }catch(x){gagal(x)}
+ b.disabled=false;
+});
+document.addEventListener('click',e=>{
+ if(e.target.id=='batal'){tambah=false;render()}
+ if(e.target.dataset.t){tab=e.target.dataset.t;mapel=1;render();scrollTo(0,0)}
+ if(e.target.id=='tambahMapel'){const isi=[...new FormData($('fIsi'))];mapel++;render();isi.forEach(([k,v])=>{const el=$('fIsi').elements[k];if(el)el.value=v})}
+});
+document.addEventListener('change',async e=>{
+ if(e.target.id!='anak')return;
+ if(e.target.value=='baru'){tambah=true;render();return}
+ try{D=await api('data',{student_id:e.target.value});render()}catch(x){gagal(x)}
+});
+render();if(token)muat().catch(gagal);
+</script></body></html>
