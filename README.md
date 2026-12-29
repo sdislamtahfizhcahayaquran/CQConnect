@@ -1,2 +1,2 @@
-# SalamCQ-Harian
-SalamCQ • Portal laporan harian anak SD Islam Tahfizh Cahaya Qur’an
+# CQConnect
+CQConnect • Portal laporan harian anak SD Islam Tahfizh Cahaya Qur’an
