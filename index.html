@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SalamCQ - Laporan Orang Tua</title>
+<title>CQConnect - Laporan Orang Tua</title>
 <style>
 :root{--bg:#eef4f1;--card:#fff;--ink:#14261f;--line:#9db3aa;--main:#0f5c4a;--on:#fff;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1a16;--card:#17261f;--ink:#e6f0ec;--line:#47655a;--main:#7fd1b9;--on:#08211a;color-scheme:dark}}
@@ -21,9 +21,9 @@ a{color:var(--main)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const API='https://lmglkxzemtvxcgktiord.supabase.co/functions/v1/parent-portal';
-let token='';try{token=sessionStorage.getItem('salamcq')||''}catch(e){}
+let token='';try{token=sessionStorage.getItem('cqconnect')||''}catch(e){}
 let D=null,ganti=false;
-const simpan=t=>{token=t;try{sessionStorage.setItem('salamcq',t)}catch(e){}};
+const simpan=t=>{token=t;try{sessionStorage.setItem('cqconnect',t)}catch(e){}};
 async function api(action,body={}){
  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,token,student_id:D&&D.id,...body})});
  const j=await r.json();
@@ -66,10 +66,10 @@ let tambah=false;
 function render(){
  const nav=$('nav');nav.hidden=!D||tambah;
  const masukForm=(id,judul,btn)=>sec(judul,form(id,inp('nis','NIS','text','required inputmode="numeric"')+inp('pw','Password (awal: tanggal lahir anak, DDMMYYYY)','password','required'),btn));
- if(ganti){$('app').innerHTML='<h1>SalamCQ</h1>'+sec('Buat password baru',form('fGanti',inp('baru','Password baru (minimal 8 karakter)','password','required minlength="8"'),'Simpan'));return}
+ if(ganti){$('app').innerHTML='<h1>CQConnect</h1>'+sec('Buat password baru',form('fGanti',inp('baru','Password baru (minimal 8 karakter)','password','required minlength="8"'),'Simpan'));return}
  if(tambah){$('app').innerHTML=masukForm('fTambah','Tambah anak','Sambungkan')+'<button id="batal">Batal</button>';return}
- if(!D){$('app').innerHTML='<h1>SalamCQ</h1>'+masukForm('fMasuk','Masuk','Masuk');return}
- $('app').innerHTML=`<h1>SalamCQ</h1><select id="anak" aria-label="Pilih anak">${D.kids.map(k=>`<option value="${k.id}" ${k.id==D.id?'selected':''}>${esc(k.full_name)}</option>`).join('')}<option value="baru">Tambah anak</option></select><p>${esc(D.kelas)}</p>`+views[tab]();
+ if(!D){$('app').innerHTML='<h1>CQConnect</h1>'+masukForm('fMasuk','Masuk','Masuk');return}
+ $('app').innerHTML=`<h1>CQConnect</h1><select id="anak" aria-label="Pilih anak">${D.kids.map(k=>`<option value="${k.id}" ${k.id==D.id?'selected':''}>${esc(k.full_name)}</option>`).join('')}<option value="baru">Tambah anak</option></select><p>${esc(D.kelas)}</p>`+views[tab]();
  nav.innerHTML=Object.keys(views).map(t=>`<button data-t="${t}" ${t==tab?'class="p" style="margin:0"':''}>${t}</button>`).join('');
 }
 async function muat(){D=await api('data');render()}
