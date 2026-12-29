@@ -1,4 +1,4 @@
--- SalamCQ: tabel baru saja, tabel CQlass tidak diubah
+-- CQConnect: tabel baru saja, tabel CQlass tidak diubah
 create table if not exists public.parent_credentials(student_id uuid primary key references public.students(id) on delete cascade, salt text not null, hash text not null);
 create table if not exists public.parent_attempts(nis text primary key, fails int not null default 0, locked_until timestamptz);
 create table if not exists public.parent_sessions(token_hash text primary key, student_ids uuid[] not null, must_change boolean not null, expires_at timestamptz not null);
