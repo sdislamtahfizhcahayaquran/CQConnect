@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CQConnect - Laporan Orang Tua</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><title>CQConnect - Laporan Orang Tua</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Inter:wght@400;600;700&family=Source+Serif+4:wght@700&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}:root{--bg:#fbf8f2;--card:#fff;--ink:#15211c;--mut:#5e6b65;--g:#055c3c;--h:#04402b;--line:#dcdfda}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,Tahoma,sans-serif}
@@ -55,7 +55,26 @@ const inp=(n,l,t='text',x='required')=>`<label for="${n}">${l}</label><input id=
 const form=(id,h,b)=>`<form id="${id}">${h}<button class="p">${b}</button></form>`;
 const item=(go,i,k,t,s)=>`<button class="c list" data-go="${go}"><div class="ic k${k}">${ik(i)}</div><span><b>${t}</b><small>${s}</small></span>›</button>`;
 const daftar=(k,f)=>pesan(k).map(x=>row(esc(f(x.data)),esc(x.status))).join('');
+const X={};
+const kelasApi=async x=>{const r=await fetch(API.replace('parent-portal','parent-class'),{method:'POST',body:JSON.stringify({token,student_id:D.id,...x})});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const C={};
+async function info2(id){if(C[id])return;C[id]={};try{C[id]=await kelasApi({});if(D&&D.id==id&&sub!='Rumah'&&sub!='Lapor'&&sub!='Izin')render()}catch(e){}}
+async function notif(){
+ try{if(!('PushManager'in window))throw Error('Di iPhone: tambahkan dulu ke Layar Utama, lalu buka dari sana.');
+ if(await Notification.requestPermission()!='granted')throw Error('Izin notifikasi ditolak.');
+ await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready,k=(C[D.id]||{}).vapid;if(!k)throw Error('Coba lagi sebentar.');
+ const sub_=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+ await kelasApi({action:'langganan',sub:sub_.toJSON()});alert('Notifikasi aktif.')}catch(e){alert(e.message)}
+}
+async function info(id){if(X[id])return;X[id]={};try{const r=await fetch(API.replace('parent-portal','parent-school'),{method:'POST',body:JSON.stringify({token,student_id:id})});if(r.ok){X[id]=await r.json();if(D&&D.id==id&&!sub)render()}}catch(e){}}
+const sekolah=()=>{const s=(X[D.id]||{}).sekolah;return sec('Di sekolah hari ini',s?Object.entries(s).map(([k,v])=>row(esc(k),esc(v))).join(''):'Belum diisi walas.')};
+const agenda=()=>((C[D.id]||{}).agenda||[]).map(x=>row(esc(x.start_date),esc(x.title))).join('')||'Belum ada agenda.';
 const pages={
+Akademik:()=>'<h2>Materi pelajaran</h2>'+(((C[D.id]||{}).materi||[]).map(x=>`<div class="c"><small>${esc(x.mapel)} · ${new Date(x.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long'})}</small><br><b>${esc(x.judul)}</b><div style="white-space:pre-wrap">${esc(x.isi||'')}</div>${String(x.link).startsWith('https://')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Buka lampiran</a>`:''}</div>`).join('')||'<div class="c">Belum ada materi.</div>'),
+Ekstrakurikuler:()=>{const c=C[D.id]||{};return sec('Ekskul yang diikuti',esc((c.diikuti||[]).join(', '))||'Belum terdaftar.')+sec('Pertemuan terakhir',(c.ekskul||[]).map(x=>row(esc(x.tanggal+' '+x.nama)+'<br><small>'+esc(x.materi)+'</small>',esc(x.hadir))).join('')||'Belum ada data.')},
+Tahfizh:()=>sec('Progres tahfizh',((X[D.id]||{}).tahfizh||[]).map(x=>`<b>Semester ${esc(x.semester_no)}, bulan ke-${esc(x.month_no)}</b>`+[['Juz',x.juz],['Surah',x.surah],['Target bulan',x.target_bulan],['Capaian bulan',x.capaian_bulan],['Total capaian',x.total_capaian]].filter(a=>a[1]!=null&&a[1]!=='').map(a=>row(a[0],esc(a[1]))).join('')).join('<hr>')||'Belum ada data.'),
+Jadwal:()=>sec('Agenda sekolah',agenda()),
+Presensi_:0,
 Presensi:()=>sec('Presensi',row('Hari ini',esc(D.hadir))),
 Reward:()=>sec('Reward',D.good.map(x=>row(esc(x.reward_date+' '+x.reward_name),'+'+esc(x.points))).join('')||'Belum ada.'),
 Kedisiplinan:()=>sec('Kedisiplinan',D.bad.map(x=>row(esc(x.incident_date+' '+x.violation_name),esc(x.points)+' poin')).join('')||'Tidak ada.'),
@@ -75,16 +94,17 @@ Sandi:()=>sec('Ganti kata sandi',form('fUbah',inp('lama','Kata sandi lama','pass
 };
 const beruntun=()=>{let n=0,i=punya(tgl())?0:1;while(n<60&&punya(tgl(i))){n++;i++}return n};
 const views={
-Beranda:()=>`<h2>Hari ini</h2><div class="two"><button data-go="Presensi">Kehadiran<b>${esc(D.hadir)}</b></button><button data-go="Rumah">Laporan rumah<b>${punya(tgl())?'Sudah diisi':'Belum diisi'}</b></button></div><div class="tip"><b>${beruntun()} hari beruntun mengisi</b><br>${beruntun()>=20?'Lencana Keluarga Istiqomah diraih':'Lencana Keluarga Istiqomah: '+(20-beruntun())+' hari lagi'}</div><h2>Menu utama</h2><div class="grid">${[['Presensi','cal',0],['Tahfizh','book',1],['Nilai','bar',2],['Jadwal','cal',3],['Reward','star',4],['Kedisiplinan','shield',0],['Rumah','home',2,'Laporan rumah'],['Lapor','chat',3,'Pesan']].map(([g,i,k,t])=>`<button data-go="${g}"><span class="ic k${k}">${ik(i)}</span>${t||g}</button>`).join('')}</div><h2>Pengumuman</h2><div class="c">Belum ada pengumuman.</div>`,
-Laporan:()=>'<h2></h2>'+item('Akademik','bar',2,'Akademik','Nilai, capaian TP, jadwal')+item('Tahfizh','book',1,"Al-Qur'an",'Tahsin, tahfizh, target hafalan')+item('Kesiswaan','shield',0,'Kesiswaan','Presensi, reward, kedisiplinan')+item('Ekstrakurikuler','star',3,'Ekstrakurikuler','Kehadiran dan perkembangan')+item('Rumah','home',4,'Pembiasaan di rumah','Sholat, tahfizh, adab, belajar')+item('Administrasi','doc',2,'Administrasi','Kontak sekolah'),
+Beranda:()=>`<h2>Hari ini</h2><div class="two"><button data-go="Presensi">Kehadiran<b>${esc(D.hadir)}</b></button><button data-go="Rumah">Laporan rumah<b>${punya(tgl())?'Sudah diisi':'Belum diisi'}</b></button></div><div class="tip"><b>${beruntun()} hari beruntun mengisi</b><br>${beruntun()>=20?'Lencana Keluarga Istiqomah diraih':'Lencana Keluarga Istiqomah: '+(20-beruntun())+' hari lagi'}</div><h2>Menu utama</h2><div class="grid">${[['Presensi','cal',0],['Tahfizh','book',1],['Nilai','bar',2],['Jadwal','cal',3],['Reward','star',4],['Kedisiplinan','shield',0],['Rumah','home',2,'Laporan rumah'],['Lapor','chat',3,'Pesan']].map(([g,i,k,t])=>`<button data-go="${g}"><span class="ic k${k}">${ik(i)}</span>${t||g}</button>`).join('')}</div>${sekolah()}<h2>Agenda terdekat</h2><div class="c">${agenda()}</div>`,
+Laporan:()=>'<h2></h2>'+item('Akademik','bar',2,'Akademik','Materi pelajaran')+item('Tahfizh','book',1,"Al-Qur'an",'Tahsin, tahfizh, target hafalan')+item('Kesiswaan','shield',0,'Kesiswaan','Presensi, reward, kedisiplinan')+item('Ekstrakurikuler','star',3,'Ekstrakurikuler','Kehadiran dan perkembangan')+item('Rumah','home',4,'Pembiasaan di rumah','Sholat, tahfizh, adab, belajar')+item('Administrasi','doc',2,'Administrasi','Kontak sekolah'),
 Pesan:()=>`<h2>Pesan</h2><div class="two"><button data-go="Izin">${ik('doc')}<b>Izin dan sakit</b></button><button data-go="Lapor">${ik('chat')}<b>Konsultasi</b></button></div><h2>Riwayat</h2><div class="c">${daftar('lapor',d=>d.pesan)||'Belum ada pesan.'}</div><button class="p" data-go="Lapor">+ Pesan baru</button>`,
-Akun:()=>'<h2>Akun</h2>'+item('Penjemput','user',0,'Penjemput','Yang boleh menjemput ananda')+item('tambah','user',1,'Tambah anak','Sambungkan kakak atau adik')+item('Sandi','shield',3,'Ganti kata sandi','')+'<button class="p" id="keluar" style="background:#b3122d">Keluar</button>'
+Akun:()=>'<h2>Akun</h2>'+item('notif','chat',2,'Aktifkan notifikasi','Materi dan laporan baru')+item('Penjemput','user',0,'Penjemput','Yang boleh menjemput ananda')+item('tambah','user',1,'Tambah anak','Sambungkan kakak atau adik')+item('Sandi','shield',3,'Ganti kata sandi','')+'<button class="p" id="keluar" style="background:#b3122d">Keluar</button>'
 };
 const wm='<img class="logo" src="logo_sd.png" alt="Logo sekolah"><span class="wm">C<i>Q</i>Connect</span>';
 function render(){
  const nav=$('nav');nav.hidden=!D||tambah;
  if(ganti){$('app').innerHTML=sec('Buat kata sandi baru',form('fGanti',inp('baru','Minimal 8 karakter','password','required minlength="8"'),'Simpan'));return}
- if(!D||tambah){$('app').innerHTML=`<div class="hero"><div class="row">${wm}</div>Menghubungkan Sekolah dan Keluarga</div><div class="sheet"><h1>${tambah?'Tambah anak':'Assalamu’alaikum!'}</h1><div style="color:var(--mut)">Silakan masuk untuk melihat laporan ananda.</div>`+form(tambah?'fTambah':'fMasuk',inp('nis','NIS ananda','text','required inputmode="numeric" autocomplete="username" placeholder="Masukkan NIS"')+inp('pw','Kata sandi','password','required autocomplete="current-password" placeholder="Masukkan kata sandi"')+'<div class="r"><button type="button" class="sm" id="lihat">Lihat sandi</button><button type="button" class="sm" id="lupa">Lupa kata sandi?</button></div>',tambah?'Sambungkan':'Masuk →')+(tambah?'<button class="sm" id="batal">Batal</button>':'<div class="tip"><b>Pertama kali masuk?</b><br>Gunakan PIN 6 angka dari wali kelas, lalu buat kata sandi baru.</div>')+'</div>';return}
+ if(!D||tambah){$('app').innerHTML=`<div class="hero"><div class="row">${wm}</div>Menghubungkan Sekolah dan Keluarga</div><div class="sheet"><h1>${tambah?'Tambah anak':'Assalamu’alaikum!'}</h1><div style="color:var(--mut)">Silakan masuk untuk melihat laporan ananda.</div>`+form(tambah?'fTambah':'fMasuk',inp('nis','NIS ananda','text','required inputmode="numeric" autocomplete="username" placeholder="Masukkan NIS"')+inp('pw','Kata sandi','password','required autocomplete="current-password" placeholder="Masukkan kata sandi"')+'<div class="r"><button type="button" class="sm" id="lihat">Lihat sandi</button><button type="button" class="sm" id="lupa">Lupa kata sandi?</button></div>',tambah?'Sambungkan':'Masuk →')+(tambah?'<button class="sm" id="batal">Batal</button>':'<div class="tip"><b>Pertama kali masuk?</b><br>Kata sandi awal adalah tanggal lahir ananda (DDMMYYYY), lalu buat kata sandi baru.</div>')+'</div>';return}
+ info(D.id);info2(D.id);
  const k=D.kids.find(x=>x.id==D.id)||D.kids[0];
  $('app').innerHTML=`<header class="top"><div class="row">${wm}</div><h1>${tab=='Beranda'?'Assalamu’alaikum!':tab}</h1>${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</header><div class="c kid row"><div class="av">${esc(k.full_name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div><div style="flex:1;min-width:0"><select id="anak" aria-label="Ganti anak" style="border:0;padding:0;min-height:30px;font-weight:700">${D.kids.map(x=>`<option value="${x.id}" ${x.id==D.id?'selected':''}>${esc(x.full_name)}</option>`).join('')}</select><small>${esc(D.kelas)}</small></div></div>`+(sub?'<button class="sm" id="kembali">‹ Kembali</button>'+(pages[sub]?pages[sub]():sec(sub,'Segera hadir. Datanya belum tersambung.')):views[tab]());
  nav.innerHTML=[['Beranda','home'],['Laporan','bar'],['Pesan','chat'],['Akun','user']].map(([t,i])=>`<button data-t="${t}" class="${t==tab?'on':''}">${ik(i,24)}${t}</button>`).join('');
@@ -106,12 +126,12 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('click',e=>{
  const h=e.target.dataset?.hapus;if(h){if(confirm('Hapus penjemput ini?'))api('hapus',{id:h}).then(r=>{D=r;render()}).catch(gagal);return}
  const t=e.target,d=t.closest('[data-go],[data-t]')?.dataset;
- if(d){if(d.go=='tambah')tambah=true;else if(d.go)sub=d.go;else{tab=d.t;sub=''}mapel=1;render();scrollTo(0,0)}
+ if(d){if(d.go=='notif'){notif();return}if(d.go=='tambah')tambah=true;else if(d.go)sub=d.go;else{tab=d.t;sub=''}mapel=1;render();scrollTo(0,0)}
  if(t.id=='kembali'){sub='';render()}
  if(t.id=='batal'){tambah=false;render()}
  if(t.id=='lihat'){const p=$('pw');p.type=p.type=='password'?'text':'password'}
  if(t.id=='lupa')alert('Silakan hubungi admin sekolah untuk mengatur ulang kata sandi.');
- if(t.id=='keluar'){api('keluar').catch(()=>{});simpan('');D=null;tab='Beranda';sub='';render()}
+ if(t.id=='keluar'){navigator.serviceWorker?.getRegistration().then(r=>r?.pushManager.getSubscription()).then(s=>s&&s.unsubscribe());for(const k in C)delete C[k];for(const k in X)delete X[k];api('keluar').catch(()=>{});simpan('');D=null;tab='Beranda';sub='';render()}
  if(t.id=='tambahMapel'){const v=[...new FormData($('fIsi'))];mapel++;render();v.forEach(([k,x])=>{const el=$('fIsi').elements[k];if(el)el.value=x})}
 });
 document.addEventListener('change',async e=>{
