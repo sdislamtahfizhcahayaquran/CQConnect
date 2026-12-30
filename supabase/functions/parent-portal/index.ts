@@ -11,8 +11,7 @@ const day=(n=0)=>new Date(Date.now()+7*36e5-n*864e5).toISOString().slice(0,10);
 const q=async(p:any)=>{const{data,error}=await p;if(error)throw error;return data};
 
 async function verify(s:any,nis:string,pw:string){
- const a=await q(s.from("parent_attempts").select("*").eq("nis",nis).maybeSingle());
- if(a?.locked_until&&new Date(a.locked_until)>new Date())throw new Fail("Terlalu banyak percobaan. Coba lagi 15 menit lagi.");
+ if(!await q(s.rpc("parent_try",{p:nis})))throw new Fail("Terlalu banyak percobaan. Coba lagi 15 menit lagi.");
  const st=await q(s.from("students").select("id").eq("nis",nis).limit(2));
  let ok=false,first=false,id="";
  if(st.length===1){
@@ -23,7 +22,7 @@ async function verify(s:any,nis:string,pw:string){
    const m=String(p?.data?.siswa?.tanggal_lahir||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
    ok=first=!!m&&pw===m[3]+m[2]+m[1];}
  }
- if(!ok){const n=(a?.fails||0)+1;await q(s.from("parent_attempts").upsert({nis,fails:n>=5?0:n,locked_until:n>=5?new Date(Date.now()+9e5).toISOString():null}));throw new Fail("NIS atau password salah.");}
+ if(!ok)throw new Fail("NIS atau password salah.");
  await q(s.from("parent_attempts").delete().eq("nis",nis));
  return{id,first};
 }
@@ -32,7 +31,7 @@ async function setPw(s:any,id:string,pw:string){const salt=crypto.randomUUID();a
 async function view(s:any,ids:string[],id:string){
  const kids=await q(s.from("students").select("id,full_name").in("id",ids));
  const en=await q(s.from("student_enrollments").select("classes(name)").eq("student_id",id).eq("is_active",true).limit(1));
- const att=await q(s.from("morning_talk_attendance").select("status,morning_talk_sessions!inner(attendance_date)").eq("student_id",id).eq("morning_talk_sessions.attendance_date",day()).limit(1));
+ const att=(await s.from("morning_talk_attendance").select("status,morning_talk_sessions!inner(attendance_date)").eq("student_id",id).eq("morning_talk_sessions.attendance_date",day()).limit(1)).data||[];
  const bad=await q(s.from("discipline_incidents").select("incident_date,violation_name,points").eq("student_id",id).eq("is_deleted",false).order("incident_date",{ascending:false}).limit(10));
  const good=await q(s.from("student_rewards").select("reward_date,reward_name,points").eq("student_id",id).eq("is_deleted",false).eq("is_verified",true).order("reward_date",{ascending:false}).limit(10));
  const home=await q(s.from("parent_home_reports").select("report_date").eq("student_id",id).gte("report_date",day(60)));
@@ -46,24 +45,38 @@ Deno.serve(async req=>{
   const b=await req.json(),s=createClient(Deno.env.get("SUPABASE_URL")!,key(),{auth:{persistSession:false}});
   if(b.action==="login"){
    const v=await verify(s,T(b.nis),T(b.pw)),token=crypto.randomUUID()+crypto.randomUUID();
-   await q(s.from("parent_sessions").insert({token_hash:await sha(token),student_ids:[v.id],must_change:v.first,expires_at:new Date(Date.now()+30*864e5).toISOString()}));
+   await q(s.from("parent_sessions").insert({token_hash:await sha(token),student_ids:[v.id,...(await q(s.from("parent_links").select("linked_id").eq("student_id",v.id))).map((x:any)=>x.linked_id)],must_change:v.first,expires_at:new Date(Date.now()+30*864e5).toISOString()}));
    return out({token,must_change:v.first});
   }
   const th=await sha(T(b.token)==""?"-":String(b.token));
   const ses=await q(s.from("parent_sessions").select("*").eq("token_hash",th).gt("expires_at",new Date().toISOString()).maybeSingle());
   if(!ses)return out({error:"Silakan masuk lagi.",relogin:true},401);
   const ids:string[]=ses.student_ids;
+  if(b.action==="keluar"){await q(s.from("parent_sessions").delete().eq("token_hash",th));return out({ok:true});}
   if(b.action==="ganti"){
+   if(!ses.must_change)throw new Fail("Tidak diizinkan.");
    const pw=T(b.baru);if(pw.length<8||/^\d{8}$/.test(pw))throw new Fail("Minimal 8 karakter dan jangan tanggal lahir.");
    for(const i of ids)await setPw(s,i,pw);
+   await q(s.from("parent_sessions").delete().overlaps("student_ids",ids).neq("token_hash",th));
    await q(s.from("parent_sessions").update({must_change:false}).eq("token_hash",th));
    return out({ok:true});
   }
   if(ses.must_change)throw new Fail("Ganti password dulu.");
+  if(b.action==="ubah"){
+   const c=await q(s.from("parent_credentials").select("*").eq("student_id",ids[0]).single()),pw=T(b.baru);
+   const nis=(await q(s.from("students").select("nis").eq("id",ids[0]).single())).nis;
+   if(!await q(s.rpc("parent_try",{p:nis})))throw new Fail("Terlalu banyak percobaan. Coba lagi nanti.");
+   if(await derive(T(b.lama),c.salt)!==c.hash)throw new Fail("Kata sandi lama salah.");
+   await q(s.from("parent_attempts").delete().eq("nis",nis));
+   if(pw.length<8||/^\d{8}$/.test(pw))throw new Fail("Minimal 8 karakter dan jangan tanggal lahir.");
+   for(const i of ids)await setPw(s,i,pw);
+   await q(s.from("parent_sessions").delete().overlaps("student_ids",ids).neq("token_hash",th));
+   return out({ok:true});
+  }
   if(b.action==="tambah"){
    const v=await verify(s,T(b.nis),T(b.pw));
    if(v.first){const c=await q(s.from("parent_credentials").select("salt,hash").eq("student_id",ids[0]).single());await q(s.from("parent_credentials").upsert({student_id:v.id,...c}));}
-   if(!ids.includes(v.id))ids.push(v.id);
+   if(!ids.includes(v.id)){await q(s.from("parent_links").upsert(ids.flatMap(i=>[{student_id:i,linked_id:v.id},{student_id:v.id,linked_id:i}])));ids.push(v.id);}
    await q(s.from("parent_sessions").update({student_ids:ids}).eq("token_hash",th));
    return out(await view(s,ids,v.id));
   }

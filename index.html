@@ -1,22 +1,33 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CQConnect - Laporan Orang Tua</title>
-<style>
-:root{--bg:#eef4f1;--card:#fff;--ink:#14261f;--line:#9db3aa;--main:#0f5c4a;--on:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1a16;--card:#17261f;--ink:#e6f0ec;--line:#47655a;--main:#7fd1b9;--on:#08211a;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Tahoma,Verdana,sans-serif}
-main{max-width:480px;margin:auto;padding:16px 16px 90px}
-h1{color:var(--main);margin:0 0 8px;font-size:24px}h2{font-size:16px;margin:0 0 8px}
-section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;margin:8px 0 2px}
-input,select,textarea,button{font:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink)}
-button,.btn{cursor:pointer}
-.p{background:var(--main);color:var(--on);border:0;font-weight:bold;margin-top:10px}
-.r{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px;background:var(--card)}
-a{color:var(--main)}
-</style></head><body><main id="app"></main><nav id="nav" hidden></nav>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CQConnect - Laporan Orang Tua</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Inter:wght@400;600;700&family=Source+Serif+4:wght@700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}:root{--bg:#fbf8f2;--card:#fff;--ink:#15211c;--mut:#5e6b65;--g:#055c3c;--h:#04402b;--line:#dcdfda}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,Tahoma,sans-serif}
+main{max-width:480px;margin:auto;padding:0 16px 96px}
+h1,h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;color:var(--h);letter-spacing:-.01em;margin:0}h2{font-size:23px;margin:22px 0 10px}
+.wm{font:800 26px 'Baloo 2',Inter,sans-serif;color:#fff}.wm i{font-style:normal;color:#6ff0ae}
+.hero{margin:0 -16px;height:54vh;min-height:330px;background:linear-gradient(#04503f 0,rgba(4,80,63,.15) 45%,transparent),url(gedung.jpg) center bottom/cover;text-align:center;color:#fff;padding-top:24px;font-weight:600}
+.row{display:flex;align-items:center;gap:12px}.hero .row{justify-content:center}.logo{width:48px;height:48px}
+.sheet{margin:-32px -16px 0;background:var(--card);border-radius:32px 32px 0 0;padding:22px 20px;position:relative}.sheet h1{font-size:34px}
+.top{margin:0 -16px;padding:18px 20px 62px;color:#fff;border-radius:0 0 28px 28px;background:linear-gradient(90deg,#05523a 45%,rgba(5,92,60,.78)),url(gedung.jpg) right center/70%}
+.top h1{color:#fff;font-size:30px;margin-top:10px}
+.c{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 3px 14px rgba(20,40,30,.08)}
+.kid{margin-top:-44px;position:relative}.av{width:54px;height:54px;border-radius:50%;background:#d2f5df;color:var(--h);display:grid;place-items:center;font-weight:700;flex:none}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{font:inherit;width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.p{width:100%;min-height:52px;background:var(--g);color:#fff;font-weight:700;border-radius:14px;margin-top:14px}
+.sm{border:0;width:auto;font-weight:600;color:var(--g)}
+.tip{background:#fdf0c8;border-radius:16px;padding:14px;margin-top:14px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{text-align:left;padding:14px;border-radius:18px;background:#defbe6}.two>*+*{background:#fdf2d2}.two b{display:block;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}.grid button{font-size:12.5px;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.2}
+.ic{display:grid;place-items:center;width:100%;height:60px;border-radius:16px}.list .ic{width:54px;height:54px;flex:none}
+.k0{background:#dcfbe6;color:#08743f}.k1{background:#fdf0cc;color:#a06c00}.k2{background:#d9eefb;color:#0b5578}.k3{background:#ebe5fc;color:#382a72}.k4{background:#fde3e5;color:#9a1f2b}
+.list{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.list span{flex:1}.list small{display:block;color:var(--mut)}
+.r{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;font-size:12.5px;color:var(--mut)}nav .on{color:var(--g);font-weight:700}
+svg{pointer-events:none}:focus-visible{outline:3px solid #f6c453}</style></head><body><main id="app"></main><nav id="nav" hidden></nav>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -31,46 +42,51 @@ async function api(action,body={}){
  if(!r.ok)throw Error(j.error||'Gagal terhubung');
  return j;
 }
-let tab='Beranda',mapel=1;
+let tab='Beranda',sub='',mapel=1,tambah=false;
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',book:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14',bar:'M5 20v-6M12 20V9M19 20V4',star:'M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-5',chat:'M4 5h16v12H10l-6 4z',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0',doc:'M6 3h9l4 4v14H6zM9 12h7M9 16h7'};
+const ik=(n,z=28)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const tgl=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')};
-const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+const punya=d=>D.terisi.includes(d),pesan=k=>D.msg.filter(x=>x.kind==k);
+const sec=(t,h)=>`${t?`<h2>${t}</h2>`:''}<div class="c">${h}</div>`;
 const row=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;
 const sel=(n,l,o)=>`<label for="${n}">${l}</label><select id="${n}" name="${n}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
-const inp=(n,l,t='text',x='')=>`<label for="${n}">${l}</label><input id="${n}" name="${n}" type="${t}" ${x}>`;
-const form=(id,h,btn)=>`<form id="${id}">${h}<button class="p">${btn}</button></form>`;
-
-const punya=d=>D.terisi.includes(d);
-function streak(){let n=0,i=punya(tgl())?0:1;while(punya(tgl(i))){n++;i++}return n}
-const pesan=k=>D.msg.filter(x=>x.kind==k);
-const views={
-Beranda:()=>sec('Hari ini di sekolah',row('Kehadiran',esc(D.hadir))+row('Ibadah, makan, materi','Belum diisi walas'))
- +sec('Laporan rumah',row('Beruntun mengisi',streak()+' hari')+[...Array(7)].map((_,i)=>row(tgl(i),punya(tgl(i))?'Terisi':'Belum')).join(''))
- +sec('Reward',D.good.map(x=>row(esc(x.reward_date+' '+x.reward_name),'+'+esc(x.points))).join('')||'Belum ada.')
- +sec('Pelanggaran',D.bad.map(x=>row(esc(x.incident_date+' '+x.violation_name),esc(x.points)+' poin')).join('')||'Tidak ada.'),
-Isi:()=>{const hari=[tgl()];if(new Date().getHours()<9)hari.push(tgl(1));
- const s=['Tepat waktu','Terlambat','Belum','Udzur'],y=['Sudah','Belum'];
- return form('fIsi',sec('Tanggal',sel('hari','Laporan untuk',hari))
- +sec('Ibadah',['Subuh','Ashar','Maghrib','Isya'].map(w=>sel(w,w,s)).join('')+sel('dzikir','Dzikir sore',[...y,'Udzur']))
- +sec('Kebiasaan',sel('bantu','Membantu orang tua',y)+sel('makan','Makan habis dan bersih',y)+sel('bersih','Menjaga kebersihan rumah',y))
- +sec('Belajar',[...Array(mapel)].map((_,i)=>inp('mapel'+i,'Mapel')+inp('materi'+i,'Materi')).join('')+'<button type="button" id="tambahMapel" style="margin-top:10px">Tambah mapel</button>')
- +sec('Tahfizh',sel('jenis','Kegiatan',["Muroja'ah",'Ziyadah',"Baca Al-Qur'an",'Tidak hari ini'])+inp('surat','Surat')+inp('ayat','Ayat (contoh 1-10)'))
+const wajib=(n,l,o)=>sel(n,l,o).replace(`name="${n}">`,`name="${n}" required><option value="">Pilih</option>`);
+const inp=(n,l,t='text',x='required')=>`<label for="${n}">${l}</label><input id="${n}" name="${n}" type="${t}" ${x}>`;
+const form=(id,h,b)=>`<form id="${id}">${h}<button class="p">${b}</button></form>`;
+const item=(go,i,k,t,s)=>`<button class="c list" data-go="${go}"><div class="ic k${k}">${ik(i)}</div><span><b>${t}</b><small>${s}</small></span>›</button>`;
+const daftar=(k,f)=>pesan(k).map(x=>row(esc(f(x.data)),esc(x.status))).join('');
+const pages={
+Presensi:()=>sec('Presensi',row('Hari ini',esc(D.hadir))),
+Reward:()=>sec('Reward',D.good.map(x=>row(esc(x.reward_date+' '+x.reward_name),'+'+esc(x.points))).join('')||'Belum ada.'),
+Kedisiplinan:()=>sec('Kedisiplinan',D.bad.map(x=>row(esc(x.incident_date+' '+x.violation_name),esc(x.points)+' poin')).join('')||'Tidak ada.'),
+Kesiswaan:()=>pages.Presensi()+pages.Reward()+pages.Kedisiplinan(),
+Rumah:()=>{const hari=[tgl()];if(new Date().getHours()<9)hari.push(tgl(1));const s=['Tepat waktu','Terlambat','Belum','Udzur'],y=['Sudah','Belum'];
+ return sec('Minggu ini',[...Array(7)].map((_,i)=>row(tgl(i),punya(tgl(i))?'Terisi':'Belum')).join(''))+form('fIsi',
+ sec('Ibadah',sel('hari','Laporan untuk tanggal',hari)+['Subuh','Ashar','Maghrib','Isya'].map(w=>wajib(w,w,s)).join('')+wajib('dzikir','Dzikir sore',[...y,'Udzur']))
+ +sec('Kebiasaan',wajib('bantu','Membantu orang tua',y)+wajib('makan','Makan habis dan bersih',y)+wajib('bersih','Menjaga kebersihan rumah',y))
+ +sec('Belajar',[...Array(mapel)].map((_,i)=>inp('mapel'+i,'Mapel','text','')+inp('materi'+i,'Materi','text','')).join('')+'<button type="button" class="sm" id="tambahMapel">+ Tambah mapel</button>')
+ +sec('Tahfizh',wajib('jenis','Kegiatan',["Muroja'ah",'Ziyadah',"Baca Al-Qur'an",'Tidak hari ini'])+inp('surat','Surat','text','')+inp('ayat','Ayat','text',''))
  +sec('Catatan untuk walas (opsional)','<textarea name="catatan" aria-label="Catatan" rows="3"></textarea>'),'Simpan laporan')},
-Lapor:()=>sec('Izin atau sakit',form('fIzin',sel('alasan','Keterangan',['Sakit','Izin'])+inp('tanggal','Tanggal','date','required')+inp('ket','Alasan','text','required'),'Ajukan')+'<p>Mohon hubungi walas juga.</p>'+pesan('izin').map(x=>row(esc(x.data.tanggal+' '+x.data.alasan),esc(x.status))).join(''))
- +sec('Lapor, saran, dan kritik',form('fLapor',sel('tujuan','Tujuan',['Umum (SALAM CQ): Kesiswaan dan kepsek','Walas','Akademik','Tahfizh','Kesiswaan','Kegiatan'])+sel('jenis','Jenis',['Laporan masalah','Saran','Kritik'])+'<label for="pesan">Ceritakan (keluhan tentang walas pilih Umum)</label><textarea id="pesan" name="pesan" rows="3" required></textarea>','Kirim laporan')+pesan('lapor').map(x=>row(esc(x.data.pesan),esc(x.status))).join(''))
- +sec('Hubungi sekolah',[['Administrasi dan keuangan','6282125507430'],['PSB dan seragam','6285175202445'],['Catering dan antar jemput','6287778088102']].map(([t,n])=>`<p><a href="https://wa.me/${n}" target="_blank" rel="noopener">${t}: +${n}</a></p>`).join('')),
-Info:()=>sec('Pengumuman dan kalender','Belum ada pengumuman.')+sec('Progres tahfizh','Data hafalan, target, dan catatan guru belum tersedia.')
- +sec('Penjemput',pesan('jemput').map(x=>row(esc(x.data.nama),esc(x.data.hub))).join('')+form('fJemput',inp('nama','Nama','text','required')+inp('hub','Hubungan dengan anak','text','required'),'Tambah penjemput'))
+Izin:()=>sec('Izin dan sakit',form('fIzin',sel('alasan','Keterangan',['Sakit','Izin'])+inp('tanggal','Tanggal','date')+inp('ket','Alasan'),'Ajukan')+'<small>Mohon hubungi walas juga.</small>'+daftar('izin',d=>d.tanggal+' '+d.alasan)),
+Lapor:()=>sec('Pesan baru',form('fLapor',sel('tujuan','Tujuan',['Umum (SALAM CQ): Kesiswaan dan kepsek','Walas','Akademik','Tahfizh','Kesiswaan','Kegiatan'])+sel('jenis','Jenis',['Konsultasi','Laporan masalah','Saran','Kritik'])+'<label for="pesan">Pesan (keluhan tentang walas pilih Umum)</label><textarea id="pesan" name="pesan" rows="4" required></textarea>','Kirim')),
+Administrasi:()=>sec('Hubungi sekolah',[['Administrasi dan keuangan','6282125507430'],['PSB dan seragam','6285175202445'],['Catering dan antar jemput','6287778088102']].map(([t,n])=>`<p><a href="https://wa.me/${n}" target="_blank" rel="noopener">${t}<br>+${n}</a></p>`).join('')),
+Penjemput:()=>sec('Penjemput',daftar('jemput',d=>d.nama+' ('+d.hub+')')+form('fJemput',inp('nama','Nama')+inp('hub','Hubungan dengan anak'),'Tambah penjemput')),
+Sandi:()=>sec('Ganti kata sandi',form('fUbah',inp('lama','Kata sandi lama','password')+inp('baru','Kata sandi baru','password','required minlength="8"'),'Simpan'))
 };
-
-let tambah=false;
+const views={
+Beranda:()=>`<h2>Hari ini</h2><div class="two"><button data-go="Presensi">Kehadiran<b>${esc(D.hadir)}</b></button><button data-go="Rumah">Laporan rumah<b>${punya(tgl())?'Sudah diisi':'Belum diisi'}</b></button></div><h2>Menu utama</h2><div class="grid">${[['Presensi','cal',0],['Tahfizh','book',1],['Nilai','bar',2],['Jadwal','cal',3],['Reward','star',4],['Kedisiplinan','shield',0],['Rumah','home',2,'Laporan rumah'],['Lapor','chat',3,'Pesan']].map(([g,i,k,t])=>`<button data-go="${g}"><span class="ic k${k}">${ik(i)}</span>${t||g}</button>`).join('')}</div><h2>Pengumuman</h2><div class="c">Belum ada pengumuman.</div>`,
+Laporan:()=>'<h2></h2>'+item('Akademik','bar',2,'Akademik','Nilai, capaian TP, jadwal')+item('Tahfizh','book',1,"Al-Qur'an",'Tahsin, tahfizh, target hafalan')+item('Kesiswaan','shield',0,'Kesiswaan','Presensi, reward, kedisiplinan')+item('Ekstrakurikuler','star',3,'Ekstrakurikuler','Kehadiran dan perkembangan')+item('Rumah','home',4,'Pembiasaan di rumah','Sholat, tahfizh, adab, belajar')+item('Administrasi','doc',2,'Administrasi','Kontak sekolah'),
+Pesan:()=>`<h2>Pesan</h2><div class="two"><button data-go="Izin">${ik('doc')}<b>Izin dan sakit</b></button><button data-go="Lapor">${ik('chat')}<b>Konsultasi</b></button></div><h2>Riwayat</h2><div class="c">${daftar('lapor',d=>d.pesan)||'Belum ada pesan.'}</div><button class="p" data-go="Lapor">+ Pesan baru</button>`,
+Akun:()=>'<h2>Akun</h2>'+item('Penjemput','user',0,'Penjemput','Yang boleh menjemput ananda')+item('tambah','user',1,'Tambah anak','Sambungkan kakak atau adik')+item('Sandi','shield',3,'Ganti kata sandi','')+'<button class="p" id="keluar" style="background:#b3122d">Keluar</button>'
+};
+const wm='<img class="logo" src="logo_sd.png" alt="Logo sekolah"><span class="wm">C<i>Q</i>Connect</span>';
 function render(){
  const nav=$('nav');nav.hidden=!D||tambah;
- const masukForm=(id,judul,btn)=>sec(judul,form(id,inp('nis','NIS','text','required inputmode="numeric"')+inp('pw','Password (awal: tanggal lahir anak, DDMMYYYY)','password','required'),btn));
- if(ganti){$('app').innerHTML='<h1>CQConnect</h1>'+sec('Buat password baru',form('fGanti',inp('baru','Password baru (minimal 8 karakter)','password','required minlength="8"'),'Simpan'));return}
- if(tambah){$('app').innerHTML=masukForm('fTambah','Tambah anak','Sambungkan')+'<button id="batal">Batal</button>';return}
- if(!D){$('app').innerHTML='<h1>CQConnect</h1>'+masukForm('fMasuk','Masuk','Masuk');return}
- $('app').innerHTML=`<h1>CQConnect</h1><select id="anak" aria-label="Pilih anak">${D.kids.map(k=>`<option value="${k.id}" ${k.id==D.id?'selected':''}>${esc(k.full_name)}</option>`).join('')}<option value="baru">Tambah anak</option></select><p>${esc(D.kelas)}</p>`+views[tab]();
- nav.innerHTML=Object.keys(views).map(t=>`<button data-t="${t}" ${t==tab?'class="p" style="margin:0"':''}>${t}</button>`).join('');
+ if(ganti){$('app').innerHTML=sec('Buat kata sandi baru',form('fGanti',inp('baru','Minimal 8 karakter','password','required minlength="8"'),'Simpan'));return}
+ if(!D||tambah){$('app').innerHTML=`<div class="hero"><div class="row">${wm}</div>Menghubungkan Sekolah dan Keluarga</div><div class="sheet"><h1>${tambah?'Tambah anak':'Assalamu’alaikum!'}</h1><div style="color:var(--mut)">Silakan masuk untuk melihat laporan ananda.</div>`+form(tambah?'fTambah':'fMasuk',inp('nis','NIS ananda','text','required inputmode="numeric" autocomplete="username" placeholder="Masukkan NIS"')+inp('pw','Kata sandi','password','required autocomplete="current-password" placeholder="Masukkan kata sandi"')+'<div class="r"><button type="button" class="sm" id="lihat">Lihat sandi</button><button type="button" class="sm" id="lupa">Lupa kata sandi?</button></div>',tambah?'Sambungkan':'Masuk →')+(tambah?'<button class="sm" id="batal">Batal</button>':'<div class="tip"><b>Pertama kali masuk?</b><br>Kata sandi awal adalah tanggal lahir ananda (DDMMYYYY).</div>')+'</div>';return}
+ const k=D.kids.find(x=>x.id==D.id)||D.kids[0];
+ $('app').innerHTML=`<header class="top"><div class="row">${wm}</div><h1>${tab=='Beranda'?'Assalamu’alaikum!':tab}</h1>${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</header><div class="c kid row"><div class="av">${esc(k.full_name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div><div style="flex:1;min-width:0"><select id="anak" aria-label="Ganti anak" style="border:0;padding:0;min-height:30px;font-weight:700">${D.kids.map(x=>`<option value="${x.id}" ${x.id==D.id?'selected':''}>${esc(x.full_name)}</option>`).join('')}</select><small>${esc(D.kelas)}</small></div></div>`+(sub?'<button class="sm" id="kembali">‹ Kembali</button>'+(pages[sub]?pages[sub]():sec(sub,'Segera hadir. Datanya belum tersambung.')):views[tab]());
+ nav.innerHTML=[['Beranda','home'],['Laporan','bar'],['Pesan','chat'],['Akun','user']].map(([t,i])=>`<button data-t="${t}" class="${t==tab?'on':''}">${ik(i,24)}${t}</button>`).join('');
 }
 async function muat(){D=await api('data');render()}
 const gagal=e=>alert(e.message);
@@ -79,21 +95,26 @@ document.addEventListener('submit',async e=>{
  try{
   if(f.id=='fMasuk'){const r=await api('login',d);simpan(r.token);ganti=r.must_change;ganti?render():await muat()}
   else if(f.id=='fGanti'){await api('ganti',d);ganti=false;await muat()}
-  else if(f.id=='fTambah'){D=await api('tambah',d);tambah=false;render()}
-  else if(f.id=='fIsi'){D=await api('isi',{date:d.hari,data:d});tab='Beranda';mapel=1;render()}
-  else{D=await api('kirim',{kind:{fIzin:'izin',fLapor:'lapor',fJemput:'jemput'}[f.id],data:d});render();alert('Terkirim')}
+  else if(f.id=='fTambah'){D=await api('tambah',d);tambah=false;sub='';render()}
+  else if(f.id=='fUbah'){await api('ubah',d);sub='';render();alert('Kata sandi diganti')}
+  else if(f.id=='fIsi'){D=await api('isi',{date:d.hari,data:d});sub='';mapel=1;render();alert('Tersimpan')}
+  else{D=await api('kirim',{kind:{fIzin:'izin',fLapor:'lapor',fJemput:'jemput'}[f.id],data:d});render();alert('Tersimpan')}
  }catch(x){gagal(x)}
  b.disabled=false;
 });
 document.addEventListener('click',e=>{
- if(e.target.id=='batal'){tambah=false;render()}
- if(e.target.dataset.t){tab=e.target.dataset.t;mapel=1;render();scrollTo(0,0)}
- if(e.target.id=='tambahMapel'){const isi=[...new FormData($('fIsi'))];mapel++;render();isi.forEach(([k,v])=>{const el=$('fIsi').elements[k];if(el)el.value=v})}
+ const t=e.target,d=t.closest('[data-go],[data-t]')?.dataset;
+ if(d){if(d.go=='tambah')tambah=true;else if(d.go)sub=d.go;else{tab=d.t;sub=''}mapel=1;render();scrollTo(0,0)}
+ if(t.id=='kembali'){sub='';render()}
+ if(t.id=='batal'){tambah=false;render()}
+ if(t.id=='lihat'){const p=$('pw');p.type=p.type=='password'?'text':'password'}
+ if(t.id=='lupa')alert('Silakan hubungi admin sekolah untuk mengatur ulang kata sandi.');
+ if(t.id=='keluar'){api('keluar').catch(()=>{});simpan('');D=null;tab='Beranda';sub='';render()}
+ if(t.id=='tambahMapel'){const v=[...new FormData($('fIsi'))];mapel++;render();v.forEach(([k,x])=>{const el=$('fIsi').elements[k];if(el)el.value=x})}
 });
 document.addEventListener('change',async e=>{
  if(e.target.id!='anak')return;
- if(e.target.value=='baru'){tambah=true;render();return}
- try{D=await api('data',{student_id:e.target.value});render()}catch(x){gagal(x)}
+ try{D=await api('data',{student_id:e.target.value});sub='';render()}catch(x){gagal(x)}
 });
-render();if(token)muat().catch(gagal);
+render();if(token)muat().catch(x=>{if(x.message=='Ganti password dulu.'){ganti=true;render()}else gagal(x)});
 </script></body></html>
