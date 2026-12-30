@@ -13,12 +13,27 @@ create or replace function public.parent_try(p text) returns boolean language sq
  returning fails<=5 $f$;
 revoke execute on function public.parent_try(text) from public, anon, authenticated;
 grant execute on function public.parent_try(text) to service_role;
+-- PIN awal acak 6 angka (pengganti tanggal lahir)
+create table if not exists public.parent_pins(student_id uuid primary key references public.students(id) on delete cascade, pin text not null);
+alter table public.parent_pins enable row level security;
+revoke all on public.parent_pins from anon, authenticated;
+create or replace function public.parent_buat_pin() returns bigint language sql set search_path=public as $f$
+ with x as (insert into parent_pins(student_id,pin)
+  select id, lpad((('x'||substr(md5(gen_random_uuid()::text),1,8))::bit(32)::bigint % 1000000)::text,6,'0') from students s
+  where not exists(select 1 from parent_credentials c where c.student_id=s.id)
+  on conflict do nothing returning 1) select count(*) from x $f$;
+revoke execute on function public.parent_buat_pin() from public, anon, authenticated;
+select public.parent_buat_pin();
 do $$ declare t text; begin foreach t in array array['parent_credentials','parent_attempts','parent_sessions','parent_home_reports','parent_messages','parent_links'] loop
  execute format('alter table public.%I enable row level security',t);
  execute format('revoke all on public.%I from anon, authenticated',t);
 end loop; end $$;
--- Reset oleh admin (kembali ke tanggal lahir, semua perangkat keluar). Ganti NIS_ANAK:
+-- Reset oleh admin (buat PIN baru setelah reset, semua perangkat keluar). Ganti NIS_ANAK:
 -- with x as (select id from students where nis='NIS_ANAK'),
 --  a as (delete from parent_credentials where student_id in (select id from x)),
 --  b as (delete from parent_links where student_id in (select id from x) or linked_id in (select id from x))
 -- delete from parent_sessions where student_ids && array(select id from x);
+-- sesudah reset (atau ada siswa baru), buat PIN lagi: select parent_buat_pin();
+-- Daftar PIN untuk dibagikan walas (RAHASIA, jangan diunggah ke mana pun):
+-- select c.name kelas, s.nis, s.full_name, p.pin from parent_pins p join students s on s.id=p.student_id
+--  join student_enrollments e on e.student_id=s.id and e.is_active join classes c on c.id=e.class_id order by 1,3;

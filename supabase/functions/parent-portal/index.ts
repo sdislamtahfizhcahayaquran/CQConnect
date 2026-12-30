@@ -18,15 +18,13 @@ async function verify(s:any,nis:string,pw:string){
   id=st[0].id;
   const c=await q(s.from("parent_credentials").select("*").eq("student_id",id).maybeSingle());
   if(c)ok=await derive(pw,c.salt)===c.hash;
-  else{const p=await q(s.from("student_profiles").select("data").eq("student_id",id).maybeSingle());
-   const m=String(p?.data?.siswa?.tanggal_lahir||"").match(/^(\d{4})-(\d{2})-(\d{2})/);
-   ok=first=!!m&&pw===m[3]+m[2]+m[1];}
+  else{const p=await q(s.from("parent_pins").select("pin").eq("student_id",id).maybeSingle());ok=first=!!p&&pw===p.pin;}
  }
  if(!ok)throw new Fail("NIS atau password salah.");
  await q(s.from("parent_attempts").delete().eq("nis",nis));
  return{id,first};
 }
-async function setPw(s:any,id:string,pw:string){const salt=crypto.randomUUID();await q(s.from("parent_credentials").upsert({student_id:id,salt,hash:await derive(pw,salt)}));}
+async function setPw(s:any,id:string,pw:string){const salt=crypto.randomUUID();await q(s.from("parent_credentials").upsert({student_id:id,salt,hash:await derive(pw,salt)}));await q(s.from("parent_pins").delete().eq("student_id",id));}
 
 async function view(s:any,ids:string[],id:string){
  const kids=await q(s.from("students").select("id,full_name").in("id",ids));
@@ -35,7 +33,7 @@ async function view(s:any,ids:string[],id:string){
  const bad=await q(s.from("discipline_incidents").select("incident_date,violation_name,points").eq("student_id",id).eq("is_deleted",false).order("incident_date",{ascending:false}).limit(10));
  const good=await q(s.from("student_rewards").select("reward_date,reward_name,points").eq("student_id",id).eq("is_deleted",false).eq("is_verified",true).order("reward_date",{ascending:false}).limit(10));
  const home=await q(s.from("parent_home_reports").select("report_date").eq("student_id",id).gte("report_date",day(60)));
- const msg=await q(s.from("parent_messages").select("kind,data,status").eq("student_id",id).order("id",{ascending:false}).limit(30));
+ const msg=await q(s.from("parent_messages").select("id,kind,data,status").eq("student_id",id).order("id",{ascending:false}).limit(30));
  return{kids,id,kelas:en[0]?.classes?.name||"",hadir:att[0]?.status||"Belum dicatat",bad,good,terisi:home.map((x:any)=>x.report_date),msg};
 }
 
@@ -75,7 +73,7 @@ Deno.serve(async req=>{
   }
   if(b.action==="tambah"){
    const v=await verify(s,T(b.nis),T(b.pw));
-   if(v.first){const c=await q(s.from("parent_credentials").select("salt,hash").eq("student_id",ids[0]).single());await q(s.from("parent_credentials").upsert({student_id:v.id,...c}));}
+   if(v.first){const c=await q(s.from("parent_credentials").select("salt,hash").eq("student_id",ids[0]).single());await q(s.from("parent_credentials").upsert({student_id:v.id,...c}));await q(s.from("parent_pins").delete().eq("student_id",v.id));}
    if(!ids.includes(v.id)){await q(s.from("parent_links").upsert(ids.flatMap(i=>[{student_id:i,linked_id:v.id},{student_id:v.id,linked_id:i}])));ids.push(v.id);}
    await q(s.from("parent_sessions").update({student_ids:ids}).eq("token_hash",th));
    return out(await view(s,ids,v.id));
@@ -88,6 +86,8 @@ Deno.serve(async req=>{
    if(JSON.stringify(b.data).length>5000)throw new Fail("Isian terlalu panjang.");
    await q(s.from("parent_home_reports").upsert({student_id:id,report_date:b.date,data:b.data,updated_at:new Date().toISOString()}));
   }
+  if(b.action==="hapus")await q(s.from("parent_messages").delete().eq("id",Number(b.id)||0).eq("student_id",id).eq("kind","jemput"));
+  if((b.action==="isi"||b.action==="kirim")&&(!b.data||typeof b.data!=="object"))throw new Fail("Data tidak sah.");
   if(b.action==="kirim"){
    if(!["izin","lapor","jemput"].includes(b.kind)||JSON.stringify(b.data).length>2000)throw new Fail("Data tidak sah.");
    await q(s.from("parent_messages").insert({student_id:id,kind:b.kind,data:b.data}));
