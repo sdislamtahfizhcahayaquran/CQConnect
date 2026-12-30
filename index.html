@@ -58,7 +58,7 @@ const daftar=(k,f)=>pesan(k).map(x=>row(esc(f(x.data)),esc(x.status))).join('');
 const X={};
 const kelasApi=async x=>{const r=await fetch(API.replace('parent-portal','parent-class'),{method:'POST',body:JSON.stringify({token,student_id:D.id,...x})});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
 const C={};
-async function info2(id){if(C[id])return;C[id]={};try{C[id]=await kelasApi({});if(D&&D.id==id&&sub!='Rumah'&&sub!='Lapor'&&sub!='Izin')render()}catch(e){}}
+async function info2(id){if(C[id])return;C[id]={};try{C[id]=await kelasApi({});if(D&&D.id==id&&!['Rumah','Lapor','Izin','Penjemput','Sandi'].includes(sub))render()}catch(e){}}
 async function notif(){
  try{if(!('PushManager'in window))throw Error('Di iPhone: tambahkan dulu ke Layar Utama, lalu buka dari sana.');
  if(await Notification.requestPermission()!='granted')throw Error('Izin notifikasi ditolak.');
@@ -111,6 +111,8 @@ function render(){
 }
 async function muat(){D=await api('data');render()}
 const gagal=e=>alert(e.message);
+const segar=()=>{for(const k in C)delete C[k];for(const k in X)delete X[k];if(D&&!sub&&!tambah&&!ganti)muat().catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)segar()});
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),b=f.querySelector('.p');b.disabled=true;
  try{
@@ -126,7 +128,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('click',e=>{
  const h=e.target.dataset?.hapus;if(h){if(confirm('Hapus penjemput ini?'))api('hapus',{id:h}).then(r=>{D=r;render()}).catch(gagal);return}
  const t=e.target,d=t.closest('[data-go],[data-t]')?.dataset;
- if(d){if(d.go=='notif'){notif();return}if(d.go=='tambah')tambah=true;else if(d.go)sub=d.go;else{tab=d.t;sub=''}mapel=1;render();scrollTo(0,0)}
+ if(d){if(d.go=='notif'){notif();return}if(d.go=='tambah')tambah=true;else if(d.go)sub=d.go;else{tab=d.t;sub=''}mapel=1;render();scrollTo(0,0);if(d.t)segar()}
  if(t.id=='kembali'){sub='';render()}
  if(t.id=='batal'){tambah=false;render()}
  if(t.id=='lihat'){const p=$('pw');p.type=p.type=='password'?'text':'password'}
